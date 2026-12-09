@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Mock API speaks snake_case (`is_read`, `title_en`), Dart speaks camelCase.
+          field_rename: snake
+          explicit_to_json: true

@@ -1,0 +1,104 @@
+{
+  "app": {
+    "title": "Notices"
+  },
+  "actions": {
+    "markAllRead": "Mark all read",
+    "retry": "Retry",
+    "undo": "Undo",
+    "more": "More options"
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread",
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General",
+    "unreadCount": "{} unread"
+  },
+  "category": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "notice": {
+    "new": "New",
+    "unread": "Unread",
+    "read": "Read",
+    "attachment": "Attachment",
+    "tapToOpen": "Tap to open",
+    "tapToClose": "Tap to close"
+  },
+  "states": {
+    "loading": "Loading notices",
+    "emptyTitle": "No notices yet",
+    "emptyBody": "New notices from your school show up here",
+    "caughtUpTitle": "You're all caught up",
+    "caughtUpBody": "No unread notices right now.",
+    "categoryEmptyTitle": "Nothing here yet",
+    "categoryEmptyBody": "There are no notices in this category.",
+    "errorTitle": "Couldn't load notices",
+    "errorBody": "Check your connection and try again."
+  },
+  "snack": {
+    "markReadFailed": "Couldn't mark as read",
+    "markUnreadFailed": "Couldn't mark as unread",
+    "markAllFailed": "Couldn't mark all as read",
+    "refreshFailed": "Couldn't refresh. Showing the last notices.",
+    "markedRead": "Marked as read",
+    "markedUnread": "Marked as unread",
+    "allMarkedRead": "All notices marked as read",
+    "linkFailed": "Couldn't open the link"
+  },
+  "swipe": {
+    "markRead": "Mark read",
+    "markUnread": "Mark unread"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{} min ago",
+    "hoursAgo": "{} h ago",
+    "yesterday": "Yesterday",
+    "weekday": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "month": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "date": "{day} {month}"
+  },
+  "menu": {
+    "language": "Language",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "debug": "Debug switches",
+    "failNextLoad": "Fail next load",
+    "failNextSave": "Fail next save",
+    "reloadNow": "Reload from scratch",
+    "emptyNextLoad": "Empty next load",
+    "debugHint": "Each switch fires once, then turns itself off."
+  },
+  "language": {
+    "en": "English",
+    "bn": "বাংলা"
+  }
+}
