@@ -9,6 +9,7 @@ import 'package:notice_101/features/notices/data/remote/notice_api.dart';
 import 'package:notice_101/features/notices/domain/notice_repository.dart';
 
 void main() {
+  var online = true;
   late bool failLoad;
   late bool failSave;
   late NoticeApi api;
@@ -22,12 +23,14 @@ void main() {
   }
 
   setUp(() {
+    online = true;
     failLoad = false;
     failSave = false;
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.test'))
       ..httpClientAdapter = MockNoticeAdapter(
         loadSeed: () => File('assets/mock/notices.json').readAsString(),
         loadDelay: Duration.zero,
+        isOnline: () async => online,
         saveDelay: Duration.zero,
         faults: MockFaults(
           takeFailNextLoad: () => take(() => failLoad, () => failLoad = false),
@@ -100,6 +103,7 @@ void main() {
         ..httpClientAdapter = MockNoticeAdapter(
           loadSeed: () => File('assets/mock/notices.json').readAsString(),
           loadDelay: Duration.zero,
+          isOnline: () async => online,
         );
       final afterRestart = NoticeRepositoryImpl(
         api: NoticeApi(restarted),
@@ -109,6 +113,28 @@ void main() {
       expect(notices.firstWhere((n) => n.id == 'n_001').isRead, isTrue);
     },
   );
+
+  test(
+    'offline: load fails like a real network error, then recovers',
+    () async {
+      online = false;
+      await expectLater(
+        repository.fetchNotices(),
+        throwsA(isA<NoticeException>()),
+      );
+      online = true;
+      expect(await repository.fetchNotices(), hasLength(12));
+    },
+  );
+
+  test('offline: a save fails, so the UI can roll it back', () async {
+    online = false;
+    await expectLater(
+      repository.markRead('n_001'),
+      throwsA(isA<NoticeException>()),
+    );
+    expect(store.values, isEmpty);
+  });
 
   test('notices come back newest first', () async {
     final notices = await repository.fetchNotices();

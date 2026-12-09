@@ -22,3 +22,14 @@ data (Dio mock adapter, repository, local storage), presentation (controller,
 widgets, screen), translations, mock data, tests, this log and the README.
 It ran `flutter analyze`, `flutter test` and a debug APK build to check the
 result.
+
+### 3
+
+> *(Pasted the brief's "States" section: Loading / Empty / Error wireframes
+> and the verification steps.)* ei 3 ta properly develop koro
+> *("develop these 3 properly")*
+
+The assistant made the error state react to a real loss of internet (DNS
+check in the mock API), made the skeleton stronger, and added a widget test
+per state that runs the real screen and renders the screenshots in
+`docs/screenshots/`.

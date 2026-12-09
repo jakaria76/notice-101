@@ -1,0 +1,3 @@
+tags:
+  # Widget tests that render screenshots of each state (test/**/goldens).
+  golden:

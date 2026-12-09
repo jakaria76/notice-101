@@ -19,7 +19,7 @@ class _NoticeSkeletonListState extends State<NoticeSkeletonList>
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-    lowerBound: 0.45,
+    lowerBound: 0.7,
   );
 
   @override

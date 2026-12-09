@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import 'connectivity.dart';
+
 /// Hooks that let the debug switches make the next call fail (once).
 class MockFaults {
   const MockFaults({
@@ -42,12 +44,20 @@ class MockNoticeAdapter implements HttpClientAdapter {
     this.faults = const MockFaults.none(),
     this.loadDelay = const Duration(seconds: 5),
     this.saveDelay = const Duration(milliseconds: 700),
+    this.offlineDelay = const Duration(seconds: 1),
+    Future<bool> Function()? isOnline,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  }) : _isOnline = isOnline ?? deviceHasInternet,
+       _clock = clock ?? DateTime.now;
 
   final Future<String> Function() _loadSeed;
+  final Future<bool> Function() _isOnline;
   final DateTime Function() _clock;
   final MockFaults faults;
+
+  /// A real request with no network fails fast. One second keeps the
+  /// skeleton on screen long enough that Retry visibly "does something".
+  final Duration offlineDelay;
 
   /// Brief: "answered after 5 sec delay" so the skeleton is clearly visible.
   final Duration loadDelay;
@@ -66,6 +76,16 @@ class MockNoticeAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    // No internet → behave exactly like a real HTTP call would: a Dio
+    // connection error, which becomes the error state (or a rollback).
+    if (!await _isOnline()) {
+      await Future<void>.delayed(offlineDelay);
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'No internet connection',
+      );
+    }
+
     final table = await _seed();
     final path = options.uri.path;
     final method = options.method.toUpperCase();

@@ -23,8 +23,43 @@ Checks:
 ```bash
 flutter analyze                  # → No issues found
 dart format .
-flutter test                     # 14 unit tests (mock API, repository, controller)
+flutter test                     # 22 tests: mock API, repository, controller,
+                                 # and the Loading / Empty / Error screens
 ```
+
+### The three required states
+
+| Loading | Empty | Error |
+|---|---|---|
+| ![Loading](docs/screenshots/1_loading.png) | ![Empty](docs/screenshots/2_empty.png) | ![Error](docs/screenshots/3_error.png) |
+
+How each one is done the way the brief asks:
+
+1. **Loading.** Skeleton placeholders shaped like the cards, gently pulsing.
+   The mock API waits **5 s** on `GET /notices`, so the skeleton stays the
+   whole time (Mark all read and the chips are hidden, like the wireframe).
+2. **Empty.** Comment out the line marked `To see the EMPTY state` in
+   [`mock_notice_adapter.dart`](lib/features/notices/data/remote/mock_notice_adapter.dart)
+   and restart: "No notices yet". (Shortcut without editing code: *Empty next
+   load* switch.)
+3. **Error.** **Turn off Wi-Fi / mobile data** (or airplane mode) and open the
+   app or pull to refresh: "Couldn't load notices" with **Retry**. Turn the
+   internet back on, tap Retry: skeleton, then the notices. This is real: the
+   mock API does a DNS lookup before answering
+   ([`connectivity.dart`](lib/features/notices/data/remote/connectivity.dart))
+   and fails exactly like a real Dio call with no network. Going offline also
+   makes saves fail, so the rollback shows too.
+
+**Verified by tests.** Each state has a widget test that runs the real screen
+against the real mock API and checks it. The tests also produce the
+screenshots above:
+[`loading_state_test.dart`](test/features/notices/presentation/states/loading_state_test.dart)
+(skeleton still there at 4.8 s, list after 5 s),
+[`empty_state_test.dart`](test/features/notices/presentation/states/empty_state_test.dart),
+[`error_state_test.dart`](test/features/notices/presentation/states/error_state_test.dart)
+(offline → error; Retry while offline → error again; reconnect → Retry → list).
+Regenerate the images with
+`flutter test test/features/notices/presentation/states --update-goldens`.
 
 ### Demoing every state
 
@@ -41,10 +76,9 @@ drops the list and loads again with the skeleton.
 | **All caught up** | Select the *Unread* chip and read everything (or *Mark all read*). |
 | **Restart survives** | Read a notice, kill the app, start it again. It is still read. |
 
-> The brief also says "turn off the internet" for the error state. The API is
-> fully local, so turning off Wi-Fi changes nothing. The debug switch stands in
-> for it and produces the same failure path a real network error would
-> (a `DioException` → `NoticeException` → error UI).
+The debug switches are a shortcut for demoing on a desk. Turning off the
+internet works too and goes through the same path
+(`DioException` → `NoticeException` → error UI or rollback).
 
 ---
 
@@ -161,19 +195,20 @@ Notices open in place, so a detail route would contradict the design.
 
 ## What I cut
 
-- **Widget/golden tests.** Tests cover the mock API, repository and controller
-  logic (optimistic update, rollback, double tap, mark-all rollback, filter
-  stickiness). Not the widget tree.
-- **Real connectivity detection.** The error state is triggered by the debug
-  switch, not by watching the network.
+- **Widget tests beyond the three states.** The card interactions (open in
+  place, rollback snackbar, swipe) are covered by controller tests, not by
+  widget tests.
+- **Live connectivity listening.** The app checks for internet when it makes a
+  request. It doesn't watch the network and auto-reload on reconnect; the user
+  taps Retry, as the brief describes.
 - **Persisted theme choice.** Language is persisted (easy_localization does it).
   Theme resets to System on restart.
 - **Web/desktop targets.** The project is Android + iOS only.
 
 ## With more time
 
-- Widget tests for each state (skeleton, empty, error, caught-up, rollback
-  snackbar) and golden tests in light/dark × EN/BN.
+- Widget tests for caught-up and the rollback snackbar, and screenshots in
+  light/dark × EN/BN.
 - Keep the 5-second load only for the first launch and show cached notices
   instantly on later launches (stale-while-revalidate).
 - A queue for saves made offline, retried in the background.
