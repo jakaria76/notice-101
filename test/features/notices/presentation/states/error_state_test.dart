@@ -23,7 +23,7 @@ void main() {
     expect(find.text('Check your connection and try again.'), findsOneWidget);
     final retry = find.widgetWithText(FilledButton, 'Retry');
     expect(retry, findsOneWidget);
-    await expectLater(app.screen, matchesGoldenFile('goldens/3_error.png'));
+    await app.screenshot(tester, 'goldens/3_error.png');
 
     // Still offline: Retry goes back to the skeleton, then the error again.
     await tester.tap(retry);

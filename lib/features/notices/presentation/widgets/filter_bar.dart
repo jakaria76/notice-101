@@ -64,6 +64,10 @@ class _FilterChip extends StatelessWidget {
               args: [localizeDigits('$count', context.locale)],
             ),
       child: ChoiceChip(
+        // Small like the wireframe; the default padded tap target keeps it
+        // 48 dp tall for touch.
+        visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+        labelPadding: EdgeInsets.symmetric(horizontal: spacing.xs),
         selected: selected,
         onSelected: (_) => onSelected(),
         label: Row(

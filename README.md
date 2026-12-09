@@ -23,15 +23,41 @@ Checks:
 ```bash
 flutter analyze                  # → No issues found
 dart format .
-flutter test                     # 22 tests: mock API, repository, controller,
-                                 # and the Loading / Empty / Error screens
+flutter test                     # 25 tests: mock API, repository, controller,
+                                 # and the 3 screens + 3 states end to end
 ```
+
+### The three screens
+
+| Notices | Notice opened (in place) | Save failed (rollback) |
+|---|---|---|
+| ![Notices](docs/screenshots/screen_1_notices.png) | ![Notice opened](docs/screenshots/screen_2_notice_opened.png) | ![Save failed](docs/screenshots/screen_3_save_failed.png) |
+
+1. **Notices.** The wireframe's chips (All, Unread with a live count, Exams,
+   Classes) and *Mark all read*. Unread cards: white, bold title, coloured
+   icon, the word **New**. Read cards fade back. Colour is never the only cue.
+2. **Notice opened.** Tap a card: it grows **in place** to show the full text
+   (and an attachment chip if it has a link). There's no detail screen. It's
+   marked read **in the same frame**: "New" goes and the Unread badge drops
+   6 → 5 before the save even reaches the server. Tap again to close.
+3. **Save failed.** If the save fails, everything goes back to how it was
+   before the tap: the card closes, "New" returns, the badge goes back to 6,
+   and a snackbar says **"Couldn't mark as read · RETRY"**, never a raw error.
+   RETRY simply repeats the tap. To try it: tune icon → *Fail next save* (or
+   turn off the internet), then open an unread notice.
+
+Tests:
+[`notices_screen_test.dart`](test/features/notices/presentation/screens/notices_screen_test.dart),
+[`notice_opened_test.dart`](test/features/notices/presentation/screens/notice_opened_test.dart)
+(open in place, instant read, badge count-down, close again),
+[`save_failed_test.dart`](test/features/notices/presentation/screens/save_failed_test.dart)
+(rollback, double tap during the save, no raw error text, RETRY succeeds).
 
 ### The three required states
 
 | Loading | Empty | Error |
 |---|---|---|
-| ![Loading](docs/screenshots/1_loading.png) | ![Empty](docs/screenshots/2_empty.png) | ![Error](docs/screenshots/3_error.png) |
+| ![Loading](docs/screenshots/state_1_loading.png) | ![Empty](docs/screenshots/state_2_empty.png) | ![Error](docs/screenshots/state_3_error.png) |
 
 How each one is done the way the brief asks:
 
@@ -59,7 +85,7 @@ screenshots above:
 [`error_state_test.dart`](test/features/notices/presentation/states/error_state_test.dart)
 (offline → error; Retry while offline → error again; reconnect → Retry → list).
 Regenerate the images with
-`flutter test test/features/notices/presentation/states --update-goldens`.
+`flutter test test/features/notices/presentation --update-goldens`, then copy them from the `goldens/` folders to `docs/screenshots/`.
 
 ### Demoing every state
 
@@ -143,6 +169,9 @@ saves second, and on failure flips back **only the notices that action
 touched**. *Mark all read* restores only the ones that were unread before. It
 never turns an already-read notice unread. The UI shows a snackbar with Retry
 and never the raw error. `NoticeException.debugMessage` exists for logs only.
+When opening a notice fails, the card also closes again (as in the wireframe),
+so the screen looks exactly as it did before the tap, and RETRY repeats the
+tap (open + mark read) rather than only re-sending the save.
 
 **Double taps.** An in-flight map (`id → value being saved`) makes repeat taps
 or swipes on the same notice no-ops, and blocks *Mark all read* while saves are
@@ -163,9 +192,15 @@ mock API. One UX detail: opening a notice under *Unread* marks it read, but it
 **stays on screen** until you change the filter or refresh. Otherwise the text
 you are reading would vanish under your finger.
 
-**Unread is obvious without colour.** Unread cards have a "New" label, a bold
+**Unread is obvious without colour.** Unread cards have the word "New", a bold
 title and full opacity, and screen readers hear "Unread". Read cards fade to
-~55 % and use regular weight. An opened card is always full opacity.
+~55 % and use regular weight. An open card always looks fully "on" (white, bold,
+coloured icon) because you are reading it, but it has no "New".
+
+**Matching the wireframe.** Chips are drawn compact like the wireframe, but
+keep a 48 dp touch area. The RETRY action is amber, as in the wireframe; it's
+the one warm colour in a calm cyan UI, so the only action you can take stands
+out. The snackbar and cards are flat (no shadows).
 
 **Theme tokens.** Palette from the brief (`#0891B2`, `#E6F6FA`, `#0F2530`,
 `#E5484D`) lives only in `app_palette.dart`. Widgets read `ColorScheme` plus two
@@ -187,7 +222,8 @@ Notices open in place, so a detail route would contradict the design.
 
 ## Bonus features done
 
-- Category filter chips (Exams, Classes, General).
+- Category filter chips (Exams, Classes), as in the wireframe. General
+  notices appear under All. A General chip is one enum value away.
 - Swipe a card either way to mark read/unread, with **Undo** (also exposed as a
   screen-reader custom action). This adds `POST /notices/{id}/unread` to the
   mock API.
@@ -195,9 +231,8 @@ Notices open in place, so a detail route would contradict the design.
 
 ## What I cut
 
-- **Widget tests beyond the three states.** The card interactions (open in
-  place, rollback snackbar, swipe) are covered by controller tests, not by
-  widget tests.
+- **Widget tests for swipe and Mark all read.** These are covered by
+  controller tests; the widget tests cover the 3 screens and 3 states.
 - **Live connectivity listening.** The app checks for internet when it makes a
   request. It doesn't watch the network and auto-reload on reconnect; the user
   taps Retry, as the brief describes.
@@ -207,7 +242,7 @@ Notices open in place, so a detail route would contradict the design.
 
 ## With more time
 
-- Widget tests for caught-up and the rollback snackbar, and screenshots in
+- Widget tests for caught-up, swipe and Mark all read, and screenshots in
   light/dark × EN/BN.
 - Keep the 5-second load only for the first launch and show cached notices
   instantly on later launches (stale-while-revalidate).
@@ -224,5 +259,6 @@ AI was used for this project. Every prompt is logged in order in
 
 ## Screenshots & recording
 
-Add phone screenshots of each screen (Notices, Notice opened, Save failed,
-Loading, Empty, Error) to `docs/screenshots/`, and a 30-second recording.
+All six screens are in [docs/screenshots/](docs/screenshots/). The tests
+render them from the real app at phone size (390 × 844). Still to add: phone
+screenshots from a device and a 30-second screen recording.

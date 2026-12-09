@@ -26,6 +26,7 @@ abstract final class AppTheme {
     );
     return _build(
       scheme,
+      snackAction: AppPalette.retryAmber,
       const NoticeColors(
         unreadCard: Colors.white,
         readCard: Color(0xFFFBFCFD),
@@ -66,6 +67,7 @@ abstract final class AppTheme {
         );
     return _build(
       scheme,
+      snackAction: AppPalette.retryAmberDark,
       const NoticeColors(
         unreadCard: AppPalette.inkRaised,
         readCard: AppPalette.ink,
@@ -83,7 +85,11 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData _build(ColorScheme scheme, NoticeColors noticeColors) {
+  static ThemeData _build(
+    ColorScheme scheme,
+    NoticeColors noticeColors, {
+    required Color snackAction,
+  }) {
     final radius = BorderRadius.circular(_spacing.radius);
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
     return base.copyWith(
@@ -122,11 +128,14 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        // Flat like the rest of the UI (and the wireframe): the dark fill
+        // already separates it from the list.
+        elevation: 0,
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: base.textTheme.bodyMedium?.copyWith(
           color: scheme.onInverseSurface,
         ),
-        actionTextColor: scheme.inversePrimary,
+        actionTextColor: snackAction,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
       filledButtonTheme: FilledButtonThemeData(

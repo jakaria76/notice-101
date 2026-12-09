@@ -24,7 +24,7 @@ void main() {
     expect(find.byType(NoticeSkeletonList), findsOneWidget);
     expect(find.text('Notices'), findsOneWidget);
     expect(find.text('Mark all read'), findsNothing);
-    await expectLater(app.screen, matchesGoldenFile('goldens/1_loading.png'));
+    await app.screenshot(tester, 'goldens/1_loading.png');
 
     // Still loading just before the 5 s mark…
     await tester.pump(const Duration(milliseconds: 4300));
@@ -35,6 +35,5 @@ void main() {
     expect(find.byType(NoticeSkeletonList), findsNothing);
     expect(find.text('Exam routine published'), findsOneWidget);
     expect(find.text('Mark all read'), findsOneWidget);
-    await expectLater(app.screen, matchesGoldenFile('goldens/0_notices.png'));
   });
 }

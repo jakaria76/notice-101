@@ -5,7 +5,8 @@ import 'notices_controller.dart';
 
 part 'notice_view_state.g.dart';
 
-enum NoticeFilter { all, unread, exams, classes, general }
+/// The chips from the wireframe. General notices appear under All.
+enum NoticeFilter { all, unread, exams, classes }
 
 extension NoticeFilterX on NoticeFilter {
   String get labelKey => 'filters.$name';
@@ -15,7 +16,6 @@ extension NoticeFilterX on NoticeFilter {
     NoticeFilter.unread => !notice.isRead,
     NoticeFilter.exams => notice.category == NoticeCategory.exams,
     NoticeFilter.classes => notice.category == NoticeCategory.classes,
-    NoticeFilter.general => notice.category == NoticeCategory.general,
   };
 }
 
@@ -38,6 +38,8 @@ class ExpandedNotice extends _$ExpandedNotice {
   String? build() => null;
 
   void toggle(String id) => state = state == id ? null : id;
+
+  void open(String id) => state = id;
 
   void collapse() => state = null;
 }

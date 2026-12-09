@@ -35,6 +35,9 @@ class NoticeCard extends StatelessWidget {
     final unread = !notice.isRead;
     // Read items fade back, but an opened card is always fully legible.
     final faded = !unread && !expanded;
+    // An open card is being read right now, so it looks fully 'on' (white,
+    // bold, coloured icon) even though it is already marked read.
+    final active = unread || expanded;
 
     final meta =
         '${formatRelativeTime(context, notice.publishedAt)} · ${context.tr('category.${notice.category.name}')}';
@@ -48,12 +51,12 @@ class NoticeCard extends StatelessWidget {
         duration: _motion,
         opacity: faded ? colors.readOpacity : 1,
         child: Material(
-          color: unread ? colors.unreadCard : colors.readCard,
+          color: active ? colors.unreadCard : colors.readCard,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(spacing.radius),
             side: BorderSide(
-              color: unread ? colors.unreadBorder : colors.readBorder,
+              color: active ? colors.unreadBorder : colors.readBorder,
             ),
           ),
           child: InkWell(
@@ -71,7 +74,7 @@ class NoticeCard extends StatelessWidget {
                       children: [
                         _CategoryIcon(
                           category: notice.category,
-                          unread: unread,
+                          active: active,
                         ),
                         SizedBox(width: spacing.md),
                         Expanded(
@@ -85,7 +88,7 @@ class NoticeCard extends StatelessWidget {
                                     ? null
                                     : TextOverflow.ellipsis,
                                 style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: unread
+                                  fontWeight: active
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                 ),
@@ -108,10 +111,9 @@ class NoticeCard extends StatelessWidget {
                     ),
                     if (expanded) ...[
                       SizedBox(height: spacing.md),
+                      // Full width under the header, like the wireframe.
                       Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: spacing.iconWell + spacing.md,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -151,10 +153,10 @@ class NoticeCard extends StatelessWidget {
 }
 
 class _CategoryIcon extends StatelessWidget {
-  const _CategoryIcon({required this.category, required this.unread});
+  const _CategoryIcon({required this.category, required this.active});
 
   final NoticeCategory category;
-  final bool unread;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -164,17 +166,18 @@ class _CategoryIcon extends StatelessWidget {
       width: spacing.iconWell,
       height: spacing.iconWell,
       decoration: BoxDecoration(
-        color: unread ? colors.iconWell : colors.iconWellRead,
+        color: active ? colors.iconWell : colors.iconWellRead,
         borderRadius: BorderRadius.circular(spacing.radius - 4),
       ),
       child: Icon(
         switch (category) {
-          NoticeCategory.exams => Icons.assignment_outlined,
+          // Same metaphors as the wireframe.
+          NoticeCategory.exams => Icons.campaign_outlined,
           NoticeCategory.classes => Icons.videocam_outlined,
-          NoticeCategory.general => Icons.campaign_outlined,
+          NoticeCategory.general => Icons.description_outlined,
         },
         size: 22,
-        color: unread ? Theme.of(context).colorScheme.primary : colors.muted,
+        color: active ? Theme.of(context).colorScheme.primary : colors.muted,
       ),
     );
   }
@@ -185,25 +188,15 @@ class _NewLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.spacing;
-    final colors = context.noticeColors;
+    // Plain bold word, as in the wireframe. A word (not just a dot or a
+    // colour) keeps "unread" readable for colour-blind users.
     return ExcludeSemantics(
       // The card's semantics already say "Unread".
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: spacing.sm,
-          vertical: spacing.xxs,
-        ),
-        decoration: BoxDecoration(
-          color: colors.newBadgeBackground,
-          borderRadius: BorderRadius.circular(spacing.radius),
-        ),
-        child: Text(
-          context.tr('notice.new'),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: colors.newBadgeForeground,
-            fontWeight: FontWeight.w700,
-          ),
+      child: Text(
+        context.tr('notice.new'),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: context.noticeColors.newBadgeForeground,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

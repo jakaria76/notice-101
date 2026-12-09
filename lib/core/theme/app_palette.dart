@@ -15,6 +15,13 @@ abstract final class AppPalette {
   /// Danger red, used for error states (#E5484D).
   static const danger = Color(0xFFE5484D);
 
+  /// RETRY on the dark snackbar, as in the wireframe (warm, stands out from
+  /// the calm cyan UI so the one action you can take is obvious).
+  static const retryAmber = Color(0xFFF5A524);
+
+  /// Darker amber for dark mode, where the snackbar itself is light.
+  static const retryAmberDark = Color(0xFF9A5B00);
+
   // Derived tones (kept in the same hue family as the brief's palette).
   static const brandLight = Color(0xFF5CCDE6);
   static const inkDeep = Color(0xFF09171E);

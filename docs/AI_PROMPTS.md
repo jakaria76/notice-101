@@ -33,3 +33,14 @@ The assistant made the error state react to a real loss of internet (DNS
 check in the mock API), made the skeleton stronger, and added a widget test
 per state that runs the real screen and renders the screenshots in
 `docs/screenshots/`.
+
+### 4
+
+> *(Pasted the brief's "Screens" wireframes: Notices / Notice opened (in
+> place) / Save failed (rollback).)* ei gula properly develop kore daw
+> *("develop these properly")*
+
+The assistant matched the wireframe (four compact chips, plain "New" label,
+wireframe icons, full-width body, open card styled as active, card closes
+again on a failed save, amber RETRY, flat snackbar) and added a widget test
+with a screenshot for each of the three screens.

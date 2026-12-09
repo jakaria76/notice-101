@@ -13,6 +13,7 @@ import 'package:notice_101/features/notices/data/notice_repository_impl.dart';
 import 'package:notice_101/features/notices/data/remote/mock_notice_adapter.dart';
 import 'package:notice_101/features/notices/data/remote/notice_api.dart';
 import 'package:notice_101/features/notices/domain/notice_repository.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Runs the real app (real screen, real repository, real mock API with its
@@ -28,6 +29,9 @@ class NoticeAppHarness {
 
   /// The next GET /notices returns `notices: []`.
   bool emptyNextLoad = false;
+
+  /// The next save (read / unread / read-all) answers 500.
+  bool failNextSave = false;
 
   static late String _seed;
 
@@ -55,7 +59,11 @@ class NoticeAppHarness {
       isOnline: () async => online,
       faults: MockFaults(
         takeFailNextLoad: () => false,
-        takeFailNextSave: () => false,
+        takeFailNextSave: () {
+          final value = failNextSave;
+          failNextSave = false;
+          return value;
+        },
         takeEmptyNextLoad: () {
           final value = emptyNextLoad;
           emptyNextLoad = false;
@@ -96,6 +104,42 @@ class NoticeAppHarness {
     }
     expect(find.byType(Scaffold), findsOneWidget);
   }
+
+  /// Compares the phone screen with [goldenPath] (relative to the test file).
+  ///
+  /// Tests draw shadows as solid black outlines by default; real shadows are
+  /// switched on just for the capture so the image looks like the phone.
+  Future<void> screenshot(WidgetTester tester, String goldenPath) async {
+    debugDisableShadows = false;
+    try {
+      await tester.pump();
+      await expectLater(screen, matchesGoldenFile(goldenPath));
+    } finally {
+      debugDisableShadows = true;
+      await tester.pump();
+    }
+  }
+
+  /// Starts the app and waits out the 5 s load so the list is showing.
+  Future<void> pumpLoadedList(WidgetTester tester) async {
+    await pumpApp(tester);
+    await advance(tester, const Duration(seconds: 5));
+    expect(find.byType(NoticeCard), findsWidgets);
+  }
+
+  /// The card whose title is [title].
+  Finder card(String title) =>
+      find.ancestor(of: find.text(title), matching: find.byType(NoticeCard));
+
+  /// The "New" label inside the card titled [title].
+  Finder newLabelOn(String title) =>
+      find.descendant(of: card(title), matching: find.text('New'));
+
+  /// The count badge on the Unread chip.
+  Finder unreadBadge(int count) => find.descendant(
+    of: find.widgetWithText(ChoiceChip, 'Unread'),
+    matching: find.text('$count'),
+  );
 
   /// Advances fake time by [duration], then a few more frames so the
   /// AnimatedSwitcher between states finishes its fade.

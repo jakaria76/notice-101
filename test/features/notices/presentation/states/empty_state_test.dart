@@ -26,6 +26,6 @@ void main() {
     // Like the wireframe: just the title, no chips or "Mark all read".
     expect(find.text('Mark all read'), findsNothing);
     expect(find.byType(ChoiceChip), findsNothing);
-    await expectLater(app.screen, matchesGoldenFile('goldens/2_empty.png'));
+    await app.screenshot(tester, 'goldens/2_empty.png');
   });
 }

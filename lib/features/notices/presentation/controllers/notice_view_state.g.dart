@@ -97,7 +97,7 @@ final class ExpandedNoticeProvider
   }
 }
 
-String _$expandedNoticeHash() => r'2917fa7a38f3a9b894592e75af19140c42d81af7';
+String _$expandedNoticeHash() => r'63adb08bceb868092e8074f46ed2e5c1aa2b9dd0';
 
 /// The one notice currently opened in place (null = all collapsed).
 

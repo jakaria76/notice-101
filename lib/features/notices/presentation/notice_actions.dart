@@ -19,31 +19,47 @@ abstract final class NoticeActions {
     final messenger = ScaffoldMessenger.of(context);
     final wasOpen = container.read(expandedNoticeProvider) == notice.id;
 
-    container.read(expandedNoticeProvider.notifier).toggle(notice.id);
-    if (wasOpen || notice.isRead) return;
-
-    if (container.read(selectedFilterProvider) == NoticeFilter.unread) {
-      container.read(keptInUnreadViewProvider.notifier).keep(notice.id);
+    if (wasOpen) {
+      container.read(expandedNoticeProvider.notifier).collapse();
+      return;
     }
-    await _markRead(container, messenger, notice.id);
+    if (notice.isRead) {
+      container.read(expandedNoticeProvider.notifier).open(notice.id);
+      return;
+    }
+    await _openAndMarkRead(container, messenger, notice.id);
   }
 
-  static Future<void> _markRead(
+  /// Opens an unread notice and marks it read (optimistically).
+  ///
+  /// If the save fails, everything goes back to how it was before the tap
+  /// (wireframe "Save failed"): the card closes, "New" returns, and a
+  /// snackbar offers RETRY, which simply repeats the tap.
+  static Future<void> _openAndMarkRead(
     ProviderContainer container,
     ScaffoldMessengerState messenger,
     String id,
   ) async {
+    container.read(expandedNoticeProvider.notifier).open(id);
+    if (container.read(selectedFilterProvider) == NoticeFilter.unread) {
+      container.read(keptInUnreadViewProvider.notifier).keep(id);
+    }
+
     final result = await container
         .read(noticesControllerProvider.notifier)
         .markRead(id);
-    if (result == SaveResult.failed) {
-      _show(
-        messenger,
-        'snack.markReadFailed'.tr(),
-        action: 'actions.retry'.tr(),
-        onAction: () => _markRead(container, messenger, id),
-      );
+    if (result != SaveResult.failed) return;
+
+    // Close it only if the user hasn't since opened another notice.
+    if (container.read(expandedNoticeProvider) == id) {
+      container.read(expandedNoticeProvider.notifier).collapse();
     }
+    _show(
+      messenger,
+      'snack.markReadFailed'.tr(),
+      action: 'actions.retry'.tr(),
+      onAction: () => _openAndMarkRead(container, messenger, id),
+    );
   }
 
   /// Swipe (bonus): flips read/unread and offers Undo.
